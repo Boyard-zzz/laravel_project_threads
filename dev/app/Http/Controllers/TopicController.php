@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Thread;
 use App\Models\Topic;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TopicController extends Controller
 {
@@ -20,28 +21,26 @@ class TopicController extends Controller
         return view('topics.create', compact('thread'));
     }
 
-
     public function edit(Topic $topic)
-{
-    abort_unless($topic->user_id === auth()->id() || auth()->user()->isAdmin(), 403);
+    {
+        Gate::authorize('update', $topic);
 
-    return view('topics.edit', compact('topic'));
-}
+        return view('topics.edit', compact('topic'));
+    }
 
-public function update(Request $request, Topic $topic)
-{
-    abort_unless($topic->user_id === auth()->id() || auth()->user()->isAdmin(), 403);
+    public function update(Request $request, Topic $topic)
+    {
+        Gate::authorize('update', $topic);
 
-    $data = $request->validate([
-        'title' => ['required', 'string', 'max:255'],
-        'body' => ['required', 'string'],
-    ]);
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'body' => ['required', 'string'],
+        ]);
 
-    $topic->update($data);
+        $topic->update($data);
 
-    return redirect()->route('topics.show', $topic);
-}
-
+        return redirect()->route('topics.show', $topic);
+    }
 
     public function store(Request $request, Thread $thread)
     {
@@ -59,14 +58,13 @@ public function update(Request $request, Topic $topic)
         return redirect()->route('topics.show', $topic);
     }
 
-        public function destroy(Topic $topic)
+    public function destroy(Topic $topic)
     {
+        Gate::authorize('delete', $topic);
+
         $threadId = $topic->thread_id;
         $topic->delete();
 
         return redirect()->route('threads.show', $threadId);
     }
-
-
-
 }

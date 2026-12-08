@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Reply;
 use App\Models\Topic;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ReplyController extends Controller
 {
@@ -22,14 +23,14 @@ class ReplyController extends Controller
 
     public function edit(Reply $reply)
     {
-        abort_unless($reply->user_id === auth()->id() || auth()->user()->isAdmin(), 403);
+        Gate::authorize('update', $reply);
 
         return view('replies.edit', compact('reply'));
     }
 
     public function update(Request $request, Reply $reply)
     {
-        abort_unless($reply->user_id === auth()->id() || auth()->user()->isAdmin(), 403);
+        Gate::authorize('update', $reply);
 
         $data = $request->validate(['body' => ['required', 'string']]);
         $reply->update($data);
@@ -39,6 +40,8 @@ class ReplyController extends Controller
 
     public function destroy(Reply $reply)
     {
+        Gate::authorize('delete', $reply);
+
         $topicId = $reply->topic_id;
         $reply->delete();
 
