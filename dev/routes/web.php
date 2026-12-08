@@ -14,10 +14,6 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::get('/threads/{thread}', [ThreadController::class, 'show'])->name('threads.show');
-Route::get('/topics/{topic}/edit', [TopicController::class, 'edit'])->name('topics.edit');
-Route::put('/topics/{topic}', [TopicController::class, 'update'])->name('topics.update');
-Route::get('/replies/{reply}/edit', [ReplyController::class, 'edit'])->name('replies.edit');
-Route::put('/replies/{reply}', [ReplyController::class, 'update'])->name('replies.update');
 
 
 Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->group(function () {
@@ -47,7 +43,12 @@ Route::get('/topics/{topic}', [TopicController::class, 'show'])->name('topics.sh
 Route::middleware('auth')->group(function () {
     Route::get('/threads/{thread}/topics/create', [TopicController::class, 'create'])->name('topics.create');
     Route::post('/threads/{thread}/topics', [TopicController::class, 'store'])->name('topics.store');
+    Route::get('/topics/{topic}/edit', [TopicController::class, 'edit'])->name('topics.edit');
+    Route::put('/topics/{topic}', [TopicController::class, 'update'])->name('topics.update');
+
     Route::post('/topics/{topic}/replies', [ReplyController::class, 'store'])->name('replies.store');
+    Route::get('/replies/{reply}/edit', [ReplyController::class, 'edit'])->name('replies.edit');
+    Route::put('/replies/{reply}', [ReplyController::class, 'update'])->name('replies.update');
 });
 
 Route::middleware('auth')->group(function () {
